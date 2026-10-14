@@ -141,7 +141,7 @@ function ChatWindow({ initialMessages }: { initialMessages: UIMessage[] }) {
           <PuckIcon />
           <div>
             <h1 className="text-lg font-semibold leading-tight">Fråga statistiken</h1>
-            <p className="text-xs text-muted-foreground">Spelare och målvakter i HockeyEttan Södra</p>
+            <p className="text-xs text-muted-foreground">Spelare, målvakter och lag i HockeyEttan Södra</p>
           </div>
         </div>
         <Button variant="ghost" size="sm" onClick={reset} disabled={busy || messages.length === 0}>
@@ -155,7 +155,7 @@ function ChatWindow({ initialMessages }: { initialMessages: UIMessage[] }) {
             <ConversationEmptyState
               icon={<PuckIcon />}
               title="Vad vill du veta?"
-              description="Fråga om mål, poäng, utvisningar eller målvakters SV%, GAA och nollor."
+              description="Fråga om spelare, målvakter, tabellen, form, powerplay eller inbördes möten."
             >
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {EXAMPLES.map((e) => (
