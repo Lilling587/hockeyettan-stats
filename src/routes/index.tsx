@@ -1,4 +1,5 @@
 import { createFileRoute, Link, redirect, useNavigate, useRouter } from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient, queryOptions } from "@tanstack/react-query";
@@ -77,7 +78,7 @@ const teamsQueryOptions = (season: string) =>
 // from the component only when the current user is verified as admin.
 
 
-function RouteError({ error, reset }: { error: Error; reset: () => void }) {
+function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   useEffect(() => {
     reportError("dashboard.RouteError", error, { boundary: "/" });
@@ -168,7 +169,7 @@ type BriefingCache = {
 };
 
 function Dashboard() {
-  const loaderData = Route.useLoaderData();
+  const loaderData = Route.useLoaderData()!;
   const fetchTeams = useServerFn(listTeams);
   const fetchSeasons = useServerFn(listSeasons);
   const fetchBriefing = useServerFn(getMatchupBriefing);
