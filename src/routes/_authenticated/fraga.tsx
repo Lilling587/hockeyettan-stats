@@ -39,12 +39,17 @@ export const Route = createFileRoute("/_authenticated/fraga")({
 const TOOL_LABELS: Record<string, string> = {
   "tool-search_players": "Hämtade spelarstatistik",
   "tool-list_teams": "Hämtade lagkoder",
+  "tool-get_standings": "Hämtade serietabellen",
+  "tool-get_league_overview": "Hämtade ligaöversikt",
+  "tool-get_team_matchup": "Hämtade lagstatistik",
+  "tool-get_all_time_head_to_head": "Hämtade inbördes möten",
 };
 
 const EXAMPLES = [
   "Vilken målvakt har bäst SV% i ligan?",
   "Vem har flest poäng i Grästorp?",
-  "Topp 5 backar på utvisningsminuter",
+  "Hur går Grästorps powerplay jämfört med Borås?",
+  "Vilka lag är hetast just nu?",
 ];
 
 function PuckIcon() {
@@ -136,7 +141,7 @@ function ChatWindow({ initialMessages }: { initialMessages: UIMessage[] }) {
           <PuckIcon />
           <div>
             <h1 className="text-lg font-semibold leading-tight">Fråga statistiken</h1>
-            <p className="text-xs text-muted-foreground">Spelare och målvakter i HockeyEttan Södra</p>
+            <p className="text-xs text-muted-foreground">Spelare, målvakter och lag i HockeyEttan Södra</p>
           </div>
         </div>
         <Button variant="ghost" size="sm" onClick={reset} disabled={busy || messages.length === 0}>
@@ -150,7 +155,7 @@ function ChatWindow({ initialMessages }: { initialMessages: UIMessage[] }) {
             <ConversationEmptyState
               icon={<PuckIcon />}
               title="Vad vill du veta?"
-              description="Fråga om mål, poäng, utvisningar eller målvakters SV%, GAA och nollor."
+              description="Fråga om spelare, målvakter, tabellen, form, powerplay eller inbördes möten."
             >
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 {EXAMPLES.map((e) => (
