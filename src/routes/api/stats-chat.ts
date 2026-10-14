@@ -22,6 +22,7 @@ Tillgängliga säsonger: ${seasonLabels.join(", ")}. Standard är ${defaultSeaso
 Om en säsong saknar spelad statistik (alla värden tomma eller 0 matcher), säg det och använd föregående säsong istället.
 Positioner: G = målvakt, D = back, F/C/LW/RW = forward. Målvakter har SV% (räddningsprocent), GAA (insläppta mål per match) och SO (hållna nollor).
 Lagkoder är förkortningar (t.ex. GRÄ = Grästorps IK). Använd list_teams om du är osäker på en kod.
+För lagfrågor: get_standings (tabell + fullständiga lagnamn), get_league_overview (ligaledare, hetaste lag), get_team_matchup (form, PP/PK, tekningar, skott, perioder, inbördes möten) och get_all_time_head_to_head. Slå upp exakta lagnamn i get_standings innan du anropar get_team_matchup.
 Vid topplistor på SV% eller GAA: räkna bara målvakter med minst 5 matcher om användaren inte säger annat, och nämn det.
 Håll svaret under cirka 200 ord.`;
 }
@@ -140,6 +141,49 @@ export const Route = createFileRoute("/api/stats-chat")({
               execute: async ({ season: s }) => {
                 const { season, players } = await loadPlayers(s);
                 return { season, teams: Array.from(new Set(players.map((p) => p.team))).sort() };
+              },
+            }),
+            get_standings: tool({
+              description:
+                "Hämta serietabellen (placering, matcher, poäng, mål m.m.) för en säsong. Ger också lagens fullständiga namn.",
+              inputSchema: z.object({ season: z.string().nullable() }),
+              execute: async ({ season: s }) => {
+                const season = getSeason(s ?? DEFAULT_SEASON.label);
+                const { fetchFullStandings } = await import("@/lib/stats.server");
+                return { season: season.label, standings: await fetchFullStandings(season) };
+              },
+            }),
+            get_league_overview: tool({
+              description:
+                "Ligaöversikt: poängliga, målvaktsliga, hetaste lag senaste 5, mest målfarliga lag och bästa försvar.",
+              inputSchema: z.object({ season: z.string().nullable() }),
+              execute: async ({ season: s }) => {
+                const season = getSeason(s ?? DEFAULT_SEASON.label);
+                const { fetchLeagueOverview } = await import("@/lib/stats.server");
+                return await fetchLeagueOverview(season);
+              },
+            }),
+            get_team_matchup: tool({
+              description:
+                "Detaljerad lagstatistik för två lag (fullständiga namn från get_standings): form senaste 5, powerplay/boxplay, tekningar, skott per match, mål per period, hemma/borta, utvisningar, poängliga och inbördes möten denna säsong. Kan också användas för ett enskilt lag mot valfri motståndare.",
+              inputSchema: z.object({
+                home: z.string().describe("Hemmalagets fullständiga namn, t.ex. Grästorps IK"),
+                away: z.string().describe("Bortalagets fullständiga namn"),
+                season: z.string().nullable(),
+              }),
+              execute: async ({ home, away, season: s }) => {
+                const season = getSeason(s ?? DEFAULT_SEASON.label);
+                const { buildBriefing } = await import("@/lib/stats.server");
+                const b = await buildBriefing(home, away, season);
+                return { season: season.label, home: b.home, away: b.away, headToHead: b.headToHead, notes: b.notes };
+              },
+            }),
+            get_all_time_head_to_head: tool({
+              description: "Inbördes möten genom alla kända säsonger mellan två lag (fullständiga namn).",
+              inputSchema: z.object({ home: z.string(), away: z.string() }),
+              execute: async ({ home, away }) => {
+                const { computeAllTimeHeadToHead } = await import("@/lib/stats.server");
+                return await computeAllTimeHeadToHead(home, away);
               },
             }),
           },

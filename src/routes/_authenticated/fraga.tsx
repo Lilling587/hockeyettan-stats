@@ -39,12 +39,17 @@ export const Route = createFileRoute("/_authenticated/fraga")({
 const TOOL_LABELS: Record<string, string> = {
   "tool-search_players": "Hämtade spelarstatistik",
   "tool-list_teams": "Hämtade lagkoder",
+  "tool-get_standings": "Hämtade serietabellen",
+  "tool-get_league_overview": "Hämtade ligaöversikt",
+  "tool-get_team_matchup": "Hämtade lagstatistik",
+  "tool-get_all_time_head_to_head": "Hämtade inbördes möten",
 };
 
 const EXAMPLES = [
   "Vilken målvakt har bäst SV% i ligan?",
   "Vem har flest poäng i Grästorp?",
-  "Topp 5 backar på utvisningsminuter",
+  "Hur går Grästorps powerplay jämfört med Borås?",
+  "Vilka lag är hetast just nu?",
 ];
 
 function PuckIcon() {
