@@ -467,7 +467,24 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
   }, []);
 
   // Keyboard shortcuts (skipped while typing in inputs/textareas)
-  useEffect(() => {
+    useEffect(() => {
+    // Kortkommandon för briefingavsnitt (id:n i BriefingView)
+    const BRIEFING_SECTION_KEYS: Record<string, string> = {
+      t: "briefing-capture", // Toppen
+      s: "storylines", // Kommentatorns snackisar
+      o: "teams", // Lagöversikt
+      i: "h2h", // Inbördes möten
+      f: "form", // Senaste 5
+      h: "venue", // Form hemma/borta
+      v: "probability", // Vinstchans
+      e: "hot", // Hetaste spelare
+      a: "scorers", // Poängliga
+      m: "goalies", // Målvakter
+      u: "lineup", // Laguppställning
+      b: "special", // Special teams
+      d: "discipline", // Utvisningsminuter
+      w: "streaks", // Sviter
+    };
     const isTypingTarget = (t: EventTarget | null) => {
       if (!(t instanceof HTMLElement)) return false;
       const tag = t.tagName;
@@ -480,7 +497,27 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
-      if (isTypingTarget(e.target)) return;
+            if (isTypingTarget(e.target)) return;
+      // Hoppa till ett avsnitt i briefingen (Stream Deck / Companion)
+      const sectionId = BRIEFING_SECTION_KEYS[e.key.toLowerCase()];
+      if (sectionId) {
+        if (!briefing) return;
+        e.preventDefault();
+        setActiveTab("briefing");
+        window.setTimeout(() => {
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+        return;
+      }
+      // J = Spelarstatistik
+      if (e.key === "j" || e.key === "J") {
+        e.preventDefault();
+        sessionStorage.setItem("spelare-from-dashboard", "1");
+        navigate({ to: "/spelare" });
+        return;
+      }
       switch (e.key) {
         case "1":
           e.preventDefault();
@@ -516,7 +553,7 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
           import("sonner").then(({ toast }) =>
             toast("Kortkommandon", {
               description:
-                "1 = Briefing · 2 = Recap · L = Ladda · R = Uppdatera · P = Skriv ut",
+                                "1 = Briefing · 2 = Recap · L = Ladda · R = Uppdatera · P = Skriv ut · J = Spelare · T = Toppen · S = Snackisar · O = Lagöversikt · I = Inbördes · F = Senaste 5 · H = Form H/B · V = Vinstchans · E = Hetaste · A = Poängliga · M = Målvakter · U = Laguppställning · B = Special teams · D = Utvisningar · W = Sviter",
             }),
           );
           break;
