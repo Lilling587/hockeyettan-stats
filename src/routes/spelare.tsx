@@ -70,7 +70,33 @@ function matchPosition(filter: PosFilter, pos: string): boolean {
 function PlayersPage() {
   const fetchSeasons = useServerFn(listSeasons);
   const fetchPlayers = useServerFn(getLeaguePlayers);
-  const navigate = useNavigate({ from: "/spelare" });
+    const navigate = useNavigate({ from: "/spelare" });
+
+  // Kortkommandon: 1 / 2 / Esc = tillbaka till Dashboard (Stream Deck / Companion)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target;
+      if (
+        t instanceof HTMLElement &&
+        (t.tagName === "INPUT" ||
+          t.tagName === "TEXTAREA" ||
+          t.tagName === "SELECT" ||
+          t.isContentEditable)
+      )
+        return;
+      if (e.key !== "1" && e.key !== "2" && e.key !== "Escape") return;
+      e.preventDefault();
+      if (sessionStorage.getItem("spelare-from-dashboard") === "1") {
+        sessionStorage.removeItem("spelare-from-dashboard");
+        window.history.back();
+      } else {
+        navigate({ to: "/" });
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [navigate]);
   const rawSearch = Route.useSearch();
 
   const query = rawSearch.q;
