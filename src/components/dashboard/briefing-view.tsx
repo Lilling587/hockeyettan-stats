@@ -41,6 +41,7 @@ import { WinProbabilityCard } from "./cards/win-probability-card";
 import { HottestPlayerCard } from "./cards/hottest-player-card";
 import { StreakAlertsCard } from "./cards/streak-alerts-card";
 import { RestDaysCard } from "./cards/rest-days-card";
+import { NextMatchesCard } from "./cards/next-matches-card";
 import { DisciplineCard } from "./cards/discipline-card";
 import { FaceoffsCard } from "./briefing/FaceoffsCard";
 
@@ -58,14 +59,16 @@ export function BriefingView({
   cached,
   refreshing,
   refreshError,
-  onRefresh,
+    onRefresh,
+  season,
 }: {
   data: Briefing;
   fetchedAt: string;
   cached: boolean;
   refreshing: boolean;
   refreshError: string | null;
-  onRefresh: () => void;
+    onRefresh: () => void;
+  season: string;
 }) {
   const [exporting, setExporting] = useState(false);
   const [copied, setCopied] = useState<null | "text" | "markdown">(null);
@@ -367,8 +370,12 @@ export function BriefingView({
         <RestDaysCard home={data.home} away={data.away} />
       </div>
 
-      <div id="probability">
+            <div id="probability">
         <WinProbabilityCard home={data.home} away={data.away} />
+      </div>
+
+      <div id="next-matches">
+        <NextMatchesCard home={data.home.name} away={data.away.name} season={season} />
       </div>
 
       {data.notes ? (
