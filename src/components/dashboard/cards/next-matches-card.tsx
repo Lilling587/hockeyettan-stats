@@ -99,13 +99,11 @@ function MatchLine({ info, today }: { info: NextInfo; today: string }) {
 }
 
 function TeamColumn({
-  label,
   team,
   next,
   nextHome,
   today,
 }: {
-  label: string;
   team: string;
   next: NextInfo | null;
   nextHome?: NextInfo | null;
@@ -116,7 +114,6 @@ function TeamColumn({
       <div className="flex min-w-0 items-center gap-2">
         <TeamLogo team={team} size="sm" />
         <span className="truncate text-sm font-medium">{team}</span>
-        <span className="ml-auto shrink-0 text-xs text-muted-foreground">{label}</span>
       </div>
       {next ? (
         <MatchLine info={next} today={today} />
@@ -177,13 +174,12 @@ export function NextMatchesCard({
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <TeamColumn
-              label="Hemmalag"
               team={home}
               next={result.homeNext}
               nextHome={result.homeNextHome}
               today={today}
             />
-            <TeamColumn label="Bortalag" team={away} next={result.awayNext} today={today} />
+                        <TeamColumn team={away} next={result.awayNext} today={today} />
           </div>
         )}
       </CardContent>
