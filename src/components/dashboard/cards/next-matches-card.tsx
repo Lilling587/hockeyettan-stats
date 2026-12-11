@@ -144,7 +144,7 @@ export function NextMatchesCard({
     queryKey: ["schedule", season],
     queryFn: () => fetchSchedule({ data: { season } }),
     enabled: !!season,
-    staleTime: 60 * 60 * 1000,
+        staleTime: 15 * 60 * 1000,
   });
 
   const today = stockholmToday();
