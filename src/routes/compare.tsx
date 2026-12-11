@@ -63,7 +63,7 @@ function ComparePage() {
     queryKey: ["full-standings", activeSeason],
     queryFn: () => getFullStandings({ data: { season: activeSeason } }),
     enabled: !!activeSeason,
-    staleTime: 6 * 60 * 60 * 1000,
+        staleTime: 15 * 60 * 1000,
   });
 
   const [sortKey, setSortKey] = useState<SortKey>("position");
