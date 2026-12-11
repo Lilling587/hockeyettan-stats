@@ -36,7 +36,6 @@ import { PlusMinusCard } from "./cards/plus-minus-card";
 import { GoaliesCard } from "./cards/goalies-card";
 import { ShotCard } from "./cards/shot-card";
 import { SpecialTeamsCard } from "./cards/special-teams-card";
-import { LineupDiffCard } from "./cards/lineup-diff-card";
 import { WinProbabilityCard } from "./cards/win-probability-card";
 import { HottestPlayerCard } from "./cards/hottest-player-card";
 import { StreakAlertsCard } from "./cards/streak-alerts-card";
@@ -355,11 +354,6 @@ export function BriefingView({
 
       <div id="faceoffs">
         <FaceoffsCard briefing={data} />
-      </div>
-
-      <div id="lineup" className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <LineupDiffCard teamName={data.home.name} data={homeFlow} />
-        <LineupDiffCard teamName={data.away.name} data={awayFlow} />
       </div>
 
       <div id="streaks">
