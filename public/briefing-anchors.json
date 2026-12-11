@@ -154,15 +154,6 @@
       }
     },
     {
-      "id": "lineup",
-      "label": "Laguppställning",
-      "urls": {
-        "preview": "https://id-preview--b5d9d92f-3d6c-4d04-99c2-25be99cec0a2.lovable.app/#lineup",
-        "published": "https://hockeyettan-stats.lovable.app/#lineup",
-        "custom": "https://hockeyettan-stats.spdproduktion.se/#lineup"
-      }
-    },
-    {
       "id": "streaks",
       "label": "Sviter",
       "urls": {
