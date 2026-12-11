@@ -1150,7 +1150,8 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
               fetchedAt={briefing.fetchedAt}
               cached={briefing.cached}
               refreshing={briefingMut.isPending}
-              refreshError={briefingMut.isError ? translateError(briefingMut.error) : null}
+                            refreshError={briefingMut.isError ? translateError(briefingMut.error) : null}
+              season={briefing.season ?? activeSeason}
               onRefresh={() =>
                 briefingMut.mutate(
                   { home, away: selectedAway, force: true },
