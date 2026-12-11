@@ -480,7 +480,6 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
       e: "hot", // Hetaste spelare
       a: "scorers", // Poängliga
       m: "goalies", // Målvakter
-      u: "lineup", // Laguppställning
       b: "special", // Special teams
       d: "discipline", // Utvisningsminuter
       w: "streaks", // Sviter
@@ -957,7 +956,6 @@ const [favorite, setFavorite] = useState<string>(DEFAULT_FAVORITE_TEAM);
                 { id: "special",    label: "PP/PK" },
                 { id: "discipline", label: "Utvisn." },
                 { id: "faceoffs",   label: "Tekningar" },
-                { id: "lineup",     label: "Lineup" },
                 { id: "streaks",    label: "Sviter" },
                 { id: "rest",       label: "Vila" },
                 { id: "probability",label: "Vinstchans" },
