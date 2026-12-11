@@ -1264,47 +1264,20 @@ async function logHotPlayerDiag(level: "info" | "warn" | "error", message: strin
 }
 
 async function fetchHotPlayersFromGameLogs(
-  urls: Urls,
+  scheduleGames: ScheduleGame[],
   teamLookups: Array<{ name: string; code: string | undefined }>,
   recentGames = 5,
 ): Promise<Record<string, HotPlayer>> {
   try {
-    const schedRes = await withRetry(() => fetchWithTimeout(urls.schedule, {
-      headers: { "user-agent": "Mozilla/5.0", "cache-control": "no-cache" },
-    }));
-    if (!schedRes.ok) throw new Error(`HTTP ${schedRes.status}`);
-    const schedHtml = await schedRes.text();
     type Game = { id: string; date: string; homeTeam: string; awayTeam: string };
+    // Use the shared schedule games. They carry the date forward on rows where
+    // the schedule page leaves the date cell empty (several games on the same
+    // day). The old row-by-row parser skipped those games, so teams ended up
+    // with different numbers of "last 5" matches.
     const allGames: Game[] = [];
-    const rowRe = /<tr\b[^>]*>([\s\S]*?)<\/tr>/gi;
-    let rm: RegExpExecArray | null;
-    while ((rm = rowRe.exec(schedHtml)) !== null) {
-      const raw = rm[1];
-      const gidMatch = raw.match(/\/Game\/Events\/(\d+)/);
-      if (!gidMatch) continue;
-      const text = raw
-        .replace(/<br\s*\/?>/gi, " ")
-        .replace(/<[^>]+>/g, "|")
-        .replace(/&nbsp;|\u00a0/g, " ")
-        .replace(/&amp;/g, "&")
-        .replace(/\s+/g, " ");
-      const dateMatch = text.match(/\b(\d{4}-\d{2}-\d{2})\b/);
-      const cells = text.split("|").map((s) => s.trim()).filter(Boolean);
-      const matchupRe = /^(.+?)\s+-\s+(.+?)$/;
-      const scoreRe = /^\d+\s*-\s*\d+$/;
-      const matchupCell = cells.find(
-        (c) => matchupRe.test(c) && !scoreRe.test(c) && !/\d{4}-\d{2}-\d{2}/.test(c),
-      );
-      const hasScore = cells.some((c) => scoreRe.test(c));
-      if (!dateMatch || !matchupCell || !hasScore) continue;
-      const teams = matchupCell.match(matchupRe);
-      if (!teams) continue;
-      allGames.push({
-        id: gidMatch[1],
-        date: dateMatch[1],
-        homeTeam: teams[1].trim(),
-        awayTeam: teams[2].trim(),
-      });
+    for (const g of scheduleGames) {
+      if (!g.played || !g.id) continue;
+      allGames.push({ id: g.id, date: g.date, homeTeam: g.homeTeam, awayTeam: g.awayTeam });
     }
     if (allGames.length === 0) {
       await logHotPlayerDiag(
@@ -1748,7 +1721,7 @@ export async function buildBriefing(
 
   // Hot players from individual game event pages.
   const hotPlayerStarted = Date.now();
-  const hotByName = await fetchHotPlayersFromGameLogs(urls, [
+    const hotByName = await fetchHotPlayersFromGameLogs(scheduleGames, [
     { name: home, code: homeCode },
     { name: away, code: awayCode },
   ]);
