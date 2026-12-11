@@ -16,7 +16,7 @@ export const lastMeetingOptions = (home: string, away: string) =>
   queryOptions({
     queryKey: ["lastMeeting", home, away],
     queryFn: () => getLastMeetingRecap({ data: { home, away } }),
-    staleTime: 6 * 60 * 60 * 1000,
+        staleTime: 15 * 60 * 1000,
   });
 
 export const trajectoryOptions = (team: string, season: string | undefined) =>
