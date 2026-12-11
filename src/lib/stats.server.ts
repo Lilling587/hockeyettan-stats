@@ -2117,8 +2117,41 @@ async function fetchAllScheduleGames(urls: Urls): Promise<ScheduleGame[]> {
 // the briefing cache layer that sits on top of it, or a "stale schedule" can
 // survive a force-refreshed briefing indefinitely (see getScheduleGames below).
 const SCHEDULE_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6h
+// Match-day rule: on days with games, cached data is reused for at most
+// 15 minutes so final scores show up soon after the final whistle.
+export const MATCH_DAY_TTL_MS = 15 * 60 * 1000; // 15 min
 
-type ScheduleCacheEntry = { promise: Promise<ScheduleGame[]>; fetchedAt: number };
+// Today's date (YYYY-MM-DD) in Swedish time, to compare with schedule dates.
+export function stockholmToday(): string {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}
+
+// True if a game is scheduled today. With `teams`, only games involving one
+// of those teams count; without, any game in the league counts.
+export function hasGameToday(games: ScheduleGame[], teams?: string[]): boolean {
+  const today = stockholmToday();
+  const wanted = teams?.map(normalizeTeamKey);
+  return games.some(
+    (g) =>
+      g.date === today &&
+      (!wanted ||
+        wanted.includes(normalizeTeamKey(g.homeTeam)) ||
+        wanted.includes(normalizeTeamKey(g.awayTeam))),
+  );
+}
+
+type ScheduleCacheEntry = {
+  promise: Promise<ScheduleGame[]>;
+  fetchedAt: number;
+  matchDay: boolean;
+};
 const scheduleCache = new Map<string, ScheduleCacheEntry>();
 
 export function getScheduleGames(
@@ -2127,15 +2160,26 @@ export function getScheduleGames(
 ): Promise<ScheduleGame[]> {
   const key = season.competitionId;
   const existing = scheduleCache.get(key);
-  const isStale = existing != null && Date.now() - existing.fetchedAt > SCHEDULE_CACHE_TTL_MS;
+  const ttl = existing?.matchDay ? MATCH_DAY_TTL_MS : SCHEDULE_CACHE_TTL_MS;
+  const isStale = existing != null && Date.now() - existing.fetchedAt > ttl;
   if (existing && !opts.force && !isStale) return existing.promise;
 
-  const promise = fetchAllScheduleGames(buildUrls(key)).catch((err) => {
-    scheduleCache.delete(key);
-    throw err;
-  });
-  scheduleCache.set(key, { promise, fetchedAt: Date.now() });
-  return promise;
+  const entry: ScheduleCacheEntry = {
+    promise: fetchAllScheduleGames(buildUrls(key)),
+    fetchedAt: Date.now(),
+    matchDay: false,
+  };
+  entry.promise = entry.promise
+    .then((games) => {
+      entry.matchDay = hasGameToday(games);
+      return games;
+    })
+    .catch((err) => {
+      scheduleCache.delete(key);
+      throw err;
+    });
+  scheduleCache.set(key, entry);
+  return entry.promise;
 }
 
 export type AllTimeH2H = {
