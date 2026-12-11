@@ -26,6 +26,24 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6h
 const TEAMS_TTL_MS = 24 * 60 * 60 * 1000; // 24h
 const CACHE_VERSION = "v32";
 const HISTORY_TTL_MS = 24 * 60 * 60 * 1000; // 24h
+
+// Match-day rule: on days when a game is played (by one of `teams`, or
+// anywhere in the league if no teams are given), cached data is reused for at
+// most 15 minutes, so final scores show up soon after the final whistle.
+async function matchDayTtl(baseTtl: number, season?: Season, teams?: string[]): Promise<number> {
+  try {
+    const { getScheduleGames, hasGameToday, MATCH_DAY_TTL_MS } = await import("./stats.server");
+    let activeSeason = season;
+    if (!activeSeason) {
+      const { getMergedSeasons } = await import("./seasons.server");
+      activeSeason = (await getMergedSeasons())[0] ?? DEFAULT_SEASON;
+    }
+    const games = await getScheduleGames(activeSeason);
+    return hasGameToday(games, teams) ? Math.min(baseTtl, MATCH_DAY_TTL_MS) : baseTtl;
+  } catch {
+    return baseTtl;
+  }
+}
 const LEAGUE_SLUG = "hockeyettan-sodra";
 
 async function logAuditEvent(
@@ -276,7 +294,7 @@ export const getMatchupBriefing = createServerFn({ method: "POST" })
     const { recordScrape } = await import("./scrape-metrics.server");
     const key = `${seasonCachePrefix(season.label)}:briefing:${data.home}__vs__${data.away}`.toLowerCase();
     if (!data.force) {
-      const cached = await getCached(key, CACHE_TTL_MS);
+            const cached = await getCached(key, await matchDayTtl(CACHE_TTL_MS, season, [data.home, data.away]));
       if (cached) {
         await recordScrape(
           { endpoint: "briefing", season: season.label, cacheHit: true, context: { home: data.home, away: data.away } },
@@ -453,7 +471,7 @@ export const getLastMeetingRecap = createServerFn({ method: "POST" })
       "./stats.server"
     );
     if (!data.force) {
-      const cached = await getCached(key, HISTORY_TTL_MS);
+            const cached = await getCached(key, await matchDayTtl(HISTORY_TTL_MS, undefined, [data.home, data.away]));
       if (cached) return cached as LastMeetingRecapResult;
     }
     const recap = await fetchLastMeetingRecap(data.home, data.away);
@@ -522,7 +540,7 @@ export const getFullStandings = createServerFn({ method: "POST" })
       "./stats.server"
     );
     const { recordScrape } = await import("./scrape-metrics.server");
-    const cached = await getCached(key, CACHE_TTL_MS);
+        const cached = await getCached(key, await matchDayTtl(CACHE_TTL_MS, season));
     if (cached) {
       await recordScrape(
         { endpoint: "standings", season: season.label, cacheHit: true },
@@ -633,7 +651,7 @@ export const getSeasonSchedule = createServerFn({ method: "POST" })
     const { getCached, setCached, getScheduleGames } = await import(
       "./stats.server"
     );
-    const cached = await getCached(key, CACHE_TTL_MS);
+        const cached = await getCached(key, await matchDayTtl(CACHE_TTL_MS, season));
     if (cached) return cached as ScheduleResult;
     const raw = await getScheduleGames(season);
     const games: ScheduleEntry[] = raw.map((g) => ({
