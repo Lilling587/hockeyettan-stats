@@ -97,7 +97,7 @@ function SchemaPage() {
     queryKey: ["schedule", activeSeason],
     queryFn: () => fetchSchedule({ data: { season: activeSeason } }),
     enabled: !!activeSeason,
-    staleTime: 60 * 60 * 1000,
+        staleTime: 15 * 60 * 1000,
   });
 
   const [teamFilter, setTeamFilter] = useState<string>("");
