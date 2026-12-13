@@ -21,6 +21,10 @@ Stats and pre-game briefings for Hockeyettan Södra broadcasts (Grästorp IK), w
 - Swedish UI texts (Matchgenomgång, Matchsammanfattning, Loggbok, Hälsa)
 - Code changes via the GitHub web editor, never rewrite git history
 
+## How to release
+- Raise `"version"` in `version.json` in the same commit as the change, and set `"status"` to `"beta"` or `"ready"`
+- The SPD Tools portal (spdtools.dev) reads this every night at 04:17 and updates the app catalog. Never edit `version`, `status` or `updated` in spdtools-portal's `apps.json` by hand
+
 ## Open / next
 - [ ] Add the published address to the portal
 - [ ] If moving to a spdtools.dev address: add it to Supabase Auth → URL Configuration (Site URL / Redirect URLs)
