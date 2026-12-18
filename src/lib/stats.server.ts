@@ -256,7 +256,10 @@ async function scrapeMd(url: string): Promise<{ md: string; usedFallback: boolea
     const fc = firecrawl();
     const res = await fc.scrape(url, {
       formats: ["markdown"],
-      onlyMainContent: true,
+            onlyMainContent: true,
+      // Always fetch a fresh copy: Firecrawl's default cache can be up to
+      // 2 days old, which hides recently played games in "Senaste 5".
+      maxAge: 0,
     });
     const md =
       (res as { markdown?: string }).markdown ??
