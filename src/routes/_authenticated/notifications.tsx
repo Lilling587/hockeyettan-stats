@@ -179,7 +179,7 @@ function NotificationsPage() {
                       Email me on game days
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      Sent at 13:00 Europe/Stockholm.
+                      Sent at 12:00 Europe/Stockholm (13:00 in summer).
                     </div>
                   </div>
                   <Switch checked={enabled} onCheckedChange={setEnabled} />
