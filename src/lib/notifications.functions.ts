@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireApprovedUser } from "@/integrations/supabase/approved-middleware";
 import { requireAdmin } from "@/integrations/supabase/admin-middleware";
 import { renderPregameEmail } from "@/lib/email-templates";
 
@@ -13,7 +13,7 @@ export type NotificationPrefs = {
 };
 
 export const getMyNotificationPrefs = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireApprovedUser])
   .handler(async ({ context }): Promise<NotificationPrefs | null> => {
     const { supabase, userId, claims } = context;
     const { data, error } = await supabase
@@ -34,7 +34,7 @@ export const getMyNotificationPrefs = createServerFn({ method: "GET" })
   });
 
 export const saveMyNotificationPrefs = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireApprovedUser])
   .inputValidator((input) =>
     z
       .object({
@@ -66,7 +66,7 @@ export const saveMyNotificationPrefs = createServerFn({ method: "POST" })
   });
 
 export const sendTestPregameEmail = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireApprovedUser])
   .inputValidator((input) =>
     z
       .object({
