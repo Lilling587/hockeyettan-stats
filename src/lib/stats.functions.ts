@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { requireAdmin } from "@/integrations/supabase/admin-middleware";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireApprovedUser } from "@/integrations/supabase/approved-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { detailsToJson } from "./json";
 import { DEFAULT_SEASON, getSeason, type Season } from "./seasons.config";
@@ -275,7 +275,7 @@ export const listTeams = createServerFn({ method: "POST" })
   });
 
 export const getMatchupBriefing = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireApprovedUser])
   .inputValidator((input: unknown) =>
     z
       .object({
